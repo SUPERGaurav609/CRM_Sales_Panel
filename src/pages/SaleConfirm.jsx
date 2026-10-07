@@ -54,13 +54,21 @@ export default function SaleConfirm() {
           pendingAmount:  pending || "",
         }));
 
-        if (l?.productId) {
+        if (l?.items && l.items.length > 0) {
+          setProductItems(l.items.map((it, idx) => ({
+            rowId: Date.now() + idx + Math.random(),
+            productId: it.productId?._id || (typeof it.productId === 'string' ? it.productId : ""),
+            quantity: it.quantity || 1,
+            price: it.price || it.productId?.sellingPrice || 0,
+            name: it.name || it.productId?.name || ""
+          })));
+        } else if (l?.productId) {
           setProductItems([{
             rowId: Date.now(),
-            productId: l.productId,
+            productId: l.productId?._id || (typeof l.productId === 'string' ? l.productId : ""),
             quantity: l.productQuantity || 1,
-            price: 0,
-            name: l.productDetails || ""
+            price: l.productId?.sellingPrice || 0,
+            name: l.productId?.name || l.productDetails || ""
           }]);
         }
       })
@@ -71,7 +79,7 @@ export default function SaleConfirm() {
     axiosInstance.get("/stock/products")
       .then(res => {
         if (res.data.status === "success") {
-          setProducts(res.data.data);
+          setProducts(res.data.data || []);
         }
       })
       .catch(err => console.error("Failed to load catalog products", err));
@@ -156,14 +164,23 @@ export default function SaleConfirm() {
       const formData = new FormData();
 
       // Main product fallback & full items JSON
-      const firstValidItem = productItems.find(i => i.productId);
+      const validItems = productItems
+        .filter(i => (i.productId && i.productId.trim() !== "") || (i.name && i.name.trim() !== ""))
+        .map(i => ({
+          productId: i.productId || null,
+          name: i.name || (products.find(p => p._id === i.productId)?.name) || "",
+          quantity: Number(i.quantity) || 1,
+          price: Number(i.price) || (products.find(p => p._id === i.productId)?.sellingPrice) || 0
+        }));
+
+      const firstValidItem = validItems.find(i => i.productId);
       const mainProdId = firstValidItem ? firstValidItem.productId : "";
-      const totalQty = productItems.reduce((acc, curr) => acc + (Number(curr.quantity) || 1), 0);
+      const totalQty = validItems.reduce((acc, curr) => acc + (Number(curr.quantity) || 1), 0);
 
       formData.append("productId", mainProdId);
-      formData.append("productQuantity", totalQty);
+      formData.append("productQuantity", totalQty || 1);
       formData.append("productDetails", form.productDetails);
-      formData.append("items", JSON.stringify(productItems));
+      formData.append("items", JSON.stringify(validItems));
       formData.append("dealValue", Number(form.dealValue));
       formData.append("amountPaid", Number(form.amountPaid));
       formData.append("pendingAmount", Number(form.pendingAmount));

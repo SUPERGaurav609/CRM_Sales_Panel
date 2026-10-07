@@ -348,13 +348,40 @@ export default function LeadDetails() {
                 </div>
               ))}
             </div>
-            {lead.productId && (
+            {lead.items && lead.items.length > 0 ? (
+              <div className="p-3 rounded-xl border mb-3" style={{ backgroundColor: c.background, borderColor: c.border }}>
+                <p className="text-[10px] font-bold uppercase tracking-wider mb-2" style={{ color: c.textSecondary }}>
+                  Confirmed Products ({lead.items.length} {lead.items.length === 1 ? 'item' : 'items'})
+                </p>
+                <div className="space-y-2">
+                  {lead.items.map((it, idx) => {
+                    const prodName = it.name || it.productId?.name || `Item ${idx + 1}`;
+                    const qty = it.quantity || 1;
+                    const price = it.price || it.productId?.sellingPrice || 0;
+                    const lineTotal = price * qty;
+                    return (
+                      <div key={idx} className="flex items-center justify-between p-2 rounded-lg bg-slate-500/5 text-xs">
+                        <div>
+                          <p className="font-bold" style={{ color: c.text }}>{prodName}</p>
+                          <p className="text-[11px]" style={{ color: c.textSecondary }}>
+                            Qty: {qty} {price > 0 ? `× ₹${price.toLocaleString('en-IN')}` : ''}
+                          </p>
+                        </div>
+                        {lineTotal > 0 && (
+                          <p className="font-bold text-amber-600">₹{lineTotal.toLocaleString('en-IN')}</p>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : lead.productId ? (
               <div className="p-3 rounded-xl border mb-3" style={{ backgroundColor: c.background, borderColor: c.border }}>
                 <p className="text-[10px] font-bold uppercase tracking-wider mb-1" style={{ color: c.textSecondary }}>Catalog Product</p>
                 <p className="text-sm font-black" style={{ color: c.text }}>{lead.productId.name}</p>
                 <p className="text-xs mt-0.5" style={{ color: c.textSecondary }}>Quantity Sold: {lead.productQuantity || 1}</p>
               </div>
-            )}
+            ) : null}
             {lead.productDetails && (
               <div className="p-3 rounded-xl border" style={{ backgroundColor: c.background, borderColor: c.border }}>
                 <p className="text-[10px] font-bold uppercase tracking-wider mb-1" style={{ color: c.textSecondary }}>Product Description Details</p>
