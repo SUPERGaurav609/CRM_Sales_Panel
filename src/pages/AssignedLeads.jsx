@@ -7,7 +7,8 @@ import {
   Users, Phone, Mail, RefreshCw, AlertCircle,
   ChevronLeft, ChevronRight, Eye, UserCheck,
   Search, LayoutGrid, Table2, TrendingUp,
-  PhoneCall, MessageCircle, Tag, X, FileText, Send, Calendar, Upload, ArrowRight, Truck, Plus, Star, CheckCircle2, Edit, ChevronDown, Check
+  PhoneCall, MessageCircle, Tag, X, FileText, Send, Calendar, Upload, ArrowRight, Truck, Plus, Star, CheckCircle2, Edit, ChevronDown, Check,
+  MapPin
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -418,7 +419,7 @@ export default function AssignedLeads() {
   const [editModal, setEditModal]       = useState(false);
   const [editLead, setEditLead]         = useState(null);
   const [editForm, setEditForm]         = useState({
-    name: "", phone: "", email: "", address: "", source: "", status: "new", priority: "medium", tags: ""
+    name: "", phone: "", email: "", address: "", city: "", state: "", pinCode: "", source: "", status: "new", priority: "medium", tags: ""
   });
   const [updatingLead, setUpdatingLead] = useState(false);
 
@@ -430,6 +431,9 @@ export default function AssignedLeads() {
       phone: lead.phone || "",
       email: lead.email || "",
       address: lead.address || "",
+      city: lead.city || "",
+      state: lead.state || "",
+      pinCode: lead.pinCode || "",
       source: lead.source || "",
       status: lead.status || "new",
       priority: lead.priority || "medium",
@@ -450,6 +454,9 @@ export default function AssignedLeads() {
         phone: editForm.phone.trim(),
         email: editForm.email.trim(),
         address: editForm.address.trim(),
+        city: editForm.city.trim(),
+        state: editForm.state.trim(),
+        pinCode: editForm.pinCode.trim(),
         source: editForm.source.trim(),
         status: editForm.status,
         priority: editForm.priority,
@@ -778,6 +785,12 @@ export default function AssignedLeads() {
                           </span>
                         )}
                       </div>
+                      {(lead.city || lead.state || lead.pinCode || lead.address) && (
+                        <p className="text-[11px] font-semibold text-emerald-600 flex items-center gap-1 mt-0.5">
+                          <MapPin size={11} className="shrink-0" />
+                          {lead.city || lead.address} {lead.state ? `, ${lead.state}` : ''} {lead.pinCode ? `(${lead.pinCode})` : ''}
+                        </p>
+                      )}
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap" onClick={e => e.stopPropagation()}>
                       <a href={`tel:${lead.phone}`}
@@ -918,6 +931,12 @@ export default function AssignedLeads() {
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap"><p className="font-black text-base truncate" style={{ color: c.text }}>{lead.name}</p>{lead.isReassigned && (<span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-extrabold bg-orange-500 text-white tracking-wide uppercase">REASSIGNED</span>)}</div>
                       <p className="text-xs" style={{ color: c.textSecondary }}>{lead.source || "—"}</p>
+                      {(lead.city || lead.state || lead.pinCode || lead.address) && (
+                        <p className="text-[11px] font-semibold text-emerald-600 flex items-center gap-1 mt-0.5">
+                          <MapPin size={11} className="shrink-0" />
+                          {lead.city || lead.address} {lead.state ? `, ${lead.state}` : ''} {lead.pinCode ? `(${lead.pinCode})` : ''}
+                        </p>
+                      )}
                     </div>
                     <StatusBadge status={lead.status} />
                   </div>
@@ -1451,10 +1470,28 @@ export default function AssignedLeads() {
                     placeholder="e.g. Direct, Google Ads" className="w-full p-3 rounded-xl border text-sm outline-none font-medium" style={inputSt} />
                 </div>
 
+                <div>
+                  <label className="block text-[11px] font-black uppercase tracking-wider mb-1.5" style={{ color: c.textSecondary }}>City</label>
+                  <input type="text" value={editForm.city} onChange={e => setEditForm(f => ({ ...f, city: e.target.value }))}
+                    placeholder="e.g. Lucknow" className="w-full p-3 rounded-xl border text-sm outline-none font-medium" style={inputSt} />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-black uppercase tracking-wider mb-1.5" style={{ color: c.textSecondary }}>State</label>
+                  <input type="text" value={editForm.state} onChange={e => setEditForm(f => ({ ...f, state: e.target.value }))}
+                    placeholder="e.g. Uttar Pradesh" className="w-full p-3 rounded-xl border text-sm outline-none font-medium" style={inputSt} />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-black uppercase tracking-wider mb-1.5" style={{ color: c.textSecondary }}>PIN Code</label>
+                  <input type="text" value={editForm.pinCode} onChange={e => setEditForm(f => ({ ...f, pinCode: e.target.value }))}
+                    placeholder="e.g. 226001" className="w-full p-3 rounded-xl border text-sm outline-none font-medium" style={inputSt} />
+                </div>
+
                 <div className="sm:col-span-2">
-                  <label className="block text-[11px] font-black uppercase tracking-wider mb-1.5" style={{ color: c.textSecondary }}>Address</label>
+                  <label className="block text-[11px] font-black uppercase tracking-wider mb-1.5" style={{ color: c.textSecondary }}>Full Address</label>
                   <textarea rows={2} value={editForm.address} onChange={e => setEditForm(f => ({ ...f, address: e.target.value }))}
-                    placeholder="e.g. House No., Street, City, State, Pincode" className="w-full p-3 rounded-xl border text-sm outline-none resize-none font-medium" style={inputSt} />
+                    placeholder="e.g. House No., Street, Landmark" className="w-full p-3 rounded-xl border text-sm outline-none resize-none font-medium" style={inputSt} />
                 </div>
 
                 <div>

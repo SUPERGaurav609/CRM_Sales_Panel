@@ -7,7 +7,7 @@ import {
   Users, Phone, Mail, Tag, Calendar, RefreshCw, AlertCircle,
   ChevronLeft, ChevronRight, MessageCircle, TrendingUp, Star,
   X, Eye, Clock, IndianRupee, Wrench, LayoutGrid, Table2,
-  PhoneCall, Search, CheckCircle2, Send, ArrowRight
+  PhoneCall, Search, CheckCircle2, Send, ArrowRight, MapPin
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -305,6 +305,12 @@ export default function InterestedLeads() {
                     </td>
                     <td className="px-4 py-3.5 whitespace-nowrap">
                       <p className="text-sm font-black" style={{ color: c.text }}>{lead.name || "—"}</p>
+                      {(lead.city || lead.state || lead.pinCode || lead.address) && (
+                        <p className="text-[11px] font-semibold text-emerald-600 flex items-center gap-1 mt-0.5">
+                          <MapPin size={11} className="shrink-0" />
+                          {lead.city || lead.address} {lead.state ? `, ${lead.state}` : ''} {lead.pinCode ? `(${lead.pinCode})` : ''}
+                        </p>
+                      )}
                     </td>
                     <td className="px-4 py-3.5 whitespace-nowrap">
                       <a href={`tel:${lead.phone}`} className="flex items-center gap-1.5 text-sm font-semibold hover:underline" style={{ color: c.text }}>
@@ -433,6 +439,12 @@ export default function InterestedLeads() {
                     <div className="min-w-0">
                       <p className="font-black text-base truncate" style={{ color: c.text }}>{lead.name}</p>
                       <p className="text-xs" style={{ color: c.textSecondary }}>{lead.source || "—"}</p>
+                      {(lead.city || lead.state || lead.pinCode || lead.address) && (
+                        <p className="text-[11px] font-semibold text-emerald-600 flex items-center gap-1 mt-0.5">
+                          <MapPin size={11} className="shrink-0" />
+                          {lead.city || lead.address} {lead.state ? `, ${lead.state}` : ''} {lead.pinCode ? `(${lead.pinCode})` : ''}
+                        </p>
+                      )}
                     </div>
                     <PriorityBadge priority={lead.priority} />
                   </div>

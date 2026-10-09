@@ -7,7 +7,8 @@ import {
   ArrowLeft, Phone, Mail, MessageSquare,
   Save, RefreshCw, AlertCircle, CheckCircle2,
   User, Tag, IndianRupee, Send, Wrench,
-  PhoneCall, Clock, ExternalLink, Calendar, Edit, X, Plus
+  PhoneCall, Clock, ExternalLink, Calendar, Edit, X, Plus,
+  MapPin, Building2, ShieldCheck, Check
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -44,7 +45,7 @@ export default function LeadDetails() {
   // Edit Lead state
   const [editModal, setEditModal]       = useState(false);
   const [editForm, setEditForm]         = useState({
-    name: "", phone: "", email: "", address: "", source: "", status: "new", priority: "medium", tags: ""
+    name: "", phone: "", email: "", address: "", city: "", state: "", pinCode: "", source: "", status: "new", priority: "medium", tags: ""
   });
   const [updatingLead, setUpdatingLead] = useState(false);
 
@@ -90,6 +91,9 @@ export default function LeadDetails() {
       phone: lead.phone || "",
       email: lead.email || "",
       address: lead.address || "",
+      city: lead.city || "",
+      state: lead.state || "",
+      pinCode: lead.pinCode || "",
       source: lead.source || "",
       status: lead.status || "new",
       priority: lead.priority || "medium",
@@ -110,6 +114,9 @@ export default function LeadDetails() {
         phone: editForm.phone.trim(),
         email: editForm.email.trim(),
         address: editForm.address.trim(),
+        city: editForm.city.trim(),
+        state: editForm.state.trim(),
+        pinCode: editForm.pinCode.trim(),
         source: editForm.source.trim(),
         status: editForm.status,
         priority: editForm.priority,
@@ -324,6 +331,61 @@ export default function LeadDetails() {
       {/* ── TAB: OVERVIEW ── */}
       {activeTab === "overview" && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          {/* Location & Branch Card */}
+          <div className="lg:col-span-2 rounded-2xl border p-5 space-y-3" 
+            style={{ backgroundColor: isDark ? `${c.surface}` : "#f0fdf4", borderColor: isDark ? c.border : "#bbf7d0" }}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-600">
+                  <MapPin size={18} />
+                </div>
+                <div>
+                  <h3 className="text-sm font-black" style={{ color: c.text }}>Customer Location & Branch Details</h3>
+                  <p className="text-xs text-emerald-700 font-semibold">Location entered by Telecaller / Screening Team</p>
+                </div>
+              </div>
+              {lead.addressVerified && (
+                <span className="flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+                  <ShieldCheck size={13} /> Address Verified
+                </span>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 pt-2">
+              <div className="p-3 rounded-xl border bg-white/60 dark:bg-black/20" style={{ borderColor: c.border }}>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">City</p>
+                <p className="text-sm font-extrabold mt-0.5" style={{ color: c.text }}>{lead.city || "—"}</p>
+              </div>
+              <div className="p-3 rounded-xl border bg-white/60 dark:bg-black/20" style={{ borderColor: c.border }}>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">State</p>
+                <p className="text-sm font-extrabold mt-0.5" style={{ color: c.text }}>{lead.state || "—"}</p>
+              </div>
+              <div className="p-3 rounded-xl border bg-white/60 dark:bg-black/20" style={{ borderColor: c.border }}>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">PIN Code</p>
+                <p className="text-sm font-extrabold mt-0.5" style={{ color: c.text }}>{lead.pinCode || "—"}</p>
+              </div>
+              <div className="p-3 rounded-xl border bg-white/60 dark:bg-black/20" style={{ borderColor: c.border }}>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Assigned Branch</p>
+                <p className="text-sm font-extrabold mt-0.5 text-emerald-600 truncate">{lead.assignedBranch?.name || "Local Branch"}</p>
+              </div>
+            </div>
+
+            {(lead.address || lead.originTelecaller) && (
+              <div className="pt-1 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs border-t border-emerald-200/40 dark:border-slate-700/40 mt-2">
+                {lead.address && (
+                  <p className="text-slate-700 dark:text-slate-300 font-medium">
+                    <span className="font-bold">Full Address:</span> {lead.address}
+                  </p>
+                )}
+                {lead.originTelecaller && (
+                  <p className="text-slate-500 text-[11px] font-semibold shrink-0">
+                    Screened by: <span className="text-slate-800 dark:text-slate-200 font-bold">{lead.originTelecaller.name || lead.originTelecaller.email}</span>
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
+
           {/* Lead Info */}
           <div className="rounded-2xl border p-5 space-y-4" style={{ backgroundColor: c.surface, borderColor: c.border }}>
             <p className="text-sm font-black uppercase tracking-wider" style={{ color: c.textSecondary }}>Lead Information</p>
@@ -332,8 +394,12 @@ export default function LeadDetails() {
                 { label: "Name",          value: lead.name },
                 { label: "Phone",         value: lead.phone },
                 { label: "Email",         value: lead.email },
+                { label: "City",          value: lead.city },
+                { label: "State",         value: lead.state },
+                { label: "PIN Code",      value: lead.pinCode },
                 { label: "Source",        value: lead.source },
                 { label: "Priority",      value: lead.priority },
+                { label: "Branch",        value: lead.assignedBranch?.name },
                 { label: "Verification",  value: lead.verificationStatus },
                 { label: "Payment",       value: lead.paymentStatus },
                 { label: "Delivery",      value: lead.deliveryStatus },
@@ -799,10 +865,28 @@ export default function LeadDetails() {
                     placeholder="e.g. Direct, Google Ads" className="w-full p-3 rounded-xl border text-sm outline-none font-medium" style={inputSt} />
                 </div>
 
+                <div>
+                  <label className="block text-[11px] font-black uppercase tracking-wider mb-1.5" style={{ color: c.textSecondary }}>City</label>
+                  <input type="text" value={editForm.city} onChange={e => setEditForm(f => ({ ...f, city: e.target.value }))}
+                    placeholder="e.g. Lucknow" className="w-full p-3 rounded-xl border text-sm outline-none font-medium" style={inputSt} />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-black uppercase tracking-wider mb-1.5" style={{ color: c.textSecondary }}>State</label>
+                  <input type="text" value={editForm.state} onChange={e => setEditForm(f => ({ ...f, state: e.target.value }))}
+                    placeholder="e.g. Uttar Pradesh" className="w-full p-3 rounded-xl border text-sm outline-none font-medium" style={inputSt} />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-black uppercase tracking-wider mb-1.5" style={{ color: c.textSecondary }}>PIN Code</label>
+                  <input type="text" value={editForm.pinCode} onChange={e => setEditForm(f => ({ ...f, pinCode: e.target.value }))}
+                    placeholder="e.g. 226001" className="w-full p-3 rounded-xl border text-sm outline-none font-medium" style={inputSt} />
+                </div>
+
                 <div className="sm:col-span-2">
-                  <label className="block text-[11px] font-black uppercase tracking-wider mb-1.5" style={{ color: c.textSecondary }}>Address</label>
+                  <label className="block text-[11px] font-black uppercase tracking-wider mb-1.5" style={{ color: c.textSecondary }}>Full Address</label>
                   <textarea rows={2} value={editForm.address} onChange={e => setEditForm(f => ({ ...f, address: e.target.value }))}
-                    placeholder="e.g. House No., Street, City, State, Pincode" className="w-full p-3 rounded-xl border text-sm outline-none resize-none font-medium" style={inputSt} />
+                    placeholder="e.g. House No., Street, Landmark" className="w-full p-3 rounded-xl border text-sm outline-none resize-none font-medium" style={inputSt} />
                 </div>
 
                 <div>
