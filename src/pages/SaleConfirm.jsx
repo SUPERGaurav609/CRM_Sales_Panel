@@ -32,6 +32,7 @@ export default function SaleConfirm() {
     transferToAccounts: true,
     amountPaid:     "",
     pendingAmount:  "",
+    isBookingAmount: false,
     paymentScreenshots: [],
   });
 
@@ -52,6 +53,7 @@ export default function SaleConfirm() {
           accountRemarks: l?.accountRemarks || "",
           amountPaid:     paid || "",
           pendingAmount:  pending || "",
+          isBookingAmount: Boolean(l?.isBookingAmount),
         }));
 
         if (l?.items && l.items.length > 0) {
@@ -184,6 +186,8 @@ export default function SaleConfirm() {
       formData.append("dealValue", Number(form.dealValue));
       formData.append("amountPaid", Number(form.amountPaid));
       formData.append("pendingAmount", Number(form.pendingAmount));
+      formData.append("isBookingAmount", form.isBookingAmount);
+      formData.append("bookingAmount", form.isBookingAmount ? Number(form.amountPaid) : 0);
       formData.append("accountRemarks", form.accountRemarks);
       formData.append("transferToAccounts", form.transferToAccounts);
       form.paymentScreenshots.forEach(file => {
@@ -377,6 +381,62 @@ export default function SaleConfirm() {
                 className="w-full p-3 rounded-xl border text-sm outline-none font-bold"
                 style={inputSt}
                 required
+              />
+            </div>
+          </div>
+
+          {/* Booking Amount Switch / Toggle */}
+          <div
+            className="p-3.5 rounded-2xl border transition-all duration-200 flex items-center justify-between gap-4 cursor-pointer"
+            onClick={() => setForm({ ...form, isBookingAmount: !form.isBookingAmount })}
+            style={{
+              backgroundColor: form.isBookingAmount
+                ? (isDark ? "rgba(59, 130, 246, 0.15)" : "#eff6ff")
+                : (isDark ? "rgba(255, 255, 255, 0.02)" : "#f8fafc"),
+              borderColor: form.isBookingAmount
+                ? (isDark ? "#3b82f6" : "#93c5fd")
+                : c.border,
+            }}
+          >
+            <div className="flex items-center gap-3">
+              <div
+                className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-base transition-colors shrink-0 ${
+                  form.isBookingAmount
+                    ? "bg-blue-600 text-white shadow-md shadow-blue-500/20"
+                    : "bg-gray-100 text-gray-500"
+                }`}
+              >
+                🏷️
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <p className="text-xs font-black" style={{ color: c.text }}>
+                    Is this a Booking Amount? (क्या यह बुकिंग / टोकन अमाउंट है?)
+                  </p>
+                  {form.isBookingAmount && (
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-blue-100 text-blue-700 border border-blue-200 uppercase tracking-wider">
+                      Booking ON
+                    </span>
+                  )}
+                </div>
+                <p className="text-[11px] mt-0.5" style={{ color: c.textSecondary }}>
+                  {form.isBookingAmount
+                    ? `✓ Paid amount (₹${Number(form.amountPaid || 0).toLocaleString("en-IN")}) को Booking Amount के रूप में Accountant को भेजा जाएगा.`
+                    : "अगर कस्टमर ने अभी केवल टोकन / बुकिंग अमाउंट दिया है, तो यह स्विच ON करें."}
+                </p>
+              </div>
+            </div>
+
+            {/* Modern Switch UI */}
+            <div
+              className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
+                form.isBookingAmount ? "bg-blue-600" : "bg-gray-300"
+              }`}
+            >
+              <span
+                className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out ${
+                  form.isBookingAmount ? "translate-x-5" : "translate-x-0"
+                }`}
               />
             </div>
           </div>

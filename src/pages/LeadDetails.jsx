@@ -405,8 +405,9 @@ export default function LeadDetails() {
                 { label: "Delivery",      value: lead.deliveryStatus },
                 { label: "Installation",  value: lead.installationStatus },
                 { label: "Deal Value",    value: `₹${lead.dealValue?.toLocaleString("en-IN") || 0}` },
-                { label: "Amount Paid",   value: `₹${lead.amountPaid?.toLocaleString("en-IN") || 0}` },
+                { label: "Amount Paid",   value: lead.isBookingAmount ? `₹${lead.amountPaid?.toLocaleString("en-IN") || 0} (Booking Amount)` : `₹${lead.amountPaid?.toLocaleString("en-IN") || 0}` },
                 { label: "Pending Amount",value: `₹${lead.pendingAmount?.toLocaleString("en-IN") || 0}` },
+                ...(lead.isBookingAmount ? [{ label: "Booking Token", value: "Yes (Booking Amount Paid)" }] : []),
               ].map(({ label, value }) => (
                 <div key={label}>
                   <p className="text-[10px] font-bold uppercase tracking-wider" style={{ color: c.textSecondary }}>{label}</p>
